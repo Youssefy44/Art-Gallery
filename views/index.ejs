@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= data.artistName %> | Minimalist Portfolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <!-- NavBar -->
+    <nav class="navbar navbar-expand-lg sticky-top main-s">
+        <div class="container-fluid container-lg">
+            <a class="navbar-brand main-s" href="#home"><%= data.artistName %> | VISUAL ARTIST</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto main-s">
+                    <li class="nav-item">
+                        <a class="nav-link main-s" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link main-s" href="#portfolio">Portfolio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link main-s" href="#contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- HOME -->
+        <section id="home" class="hero-section text-center">
+            <div class="container-lg main-s">
+                <h1 class="display-3 mb-4"> <b><%= data.title %></b></h1>
+                <p class="lead main-s">A collection of abstract acrylics exploring light, texture, and silence.</p>
+                <a href="#portfolio" class="btn btn-outline-dark btn-lg mt-3 rounded-pill main-s">View Works</a>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="section-padding bg-light">
+            <div class="container-lg">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="text-center abouth">About the Artist</h2>
+                        <p class="aboutp">
+                            Yassin Mahmoud Gouda is an Egyptian artist whose work celebrates authenticity and cultural heritage, 
+                            drawing profound inspiration from ancient Egyptian architecture. 
+                            Born in 1970, Gouda graduated from the Faculty of Applied Arts,
+                            Department of Architecture and Antiquities Restoration, and continued his studies at the Faculty of Fine Arts.
+                            He transforms timeless architectural symbols and forms into contemporary artistic expressions that honor Egypt's enduring identity.
+                            Since his first exhibition in 2002, inaugurated by Minister of Culture Farouk Hosni, 
+                            Gouda has continued to explore the dialogue between past and present, merging the spirit of ancient monuments with a modern artistic vision.
+                            His art represents a bridge between history and creativity, reflecting the vibrant spirit of Egyptian heritage.
+                        </p>
+                        <p class="fst-italic mt-4 text-end">- Al Ahram Newspaper, 2002</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PORTFOLIO -->
+        <section id="portfolio" class="section-padding">
+            <div class="container-lg">
+                <h2 class="text-center mb-5">Selected Works</h2>
+
+                <div class="row g-4">
+                    <% data.portfolio.forEach((artwork, index) => { %>
+                    <div class="col-md-6 col-lg-4 <%= index >= 3 ? 'hidden-artwork d-none' : '' %>">
+                        <div class="card portfolio-item border-0" data-index="<%= index %>" onclick="openModal('<%= index %>')">
+                            <img src="<%= artwork.img %>"
+                                 class="img-fluid portfolio-img"
+                                 onerror="this.onerror=null;this.src='https://placehold.co/600x400/999/fff?text=Image+Load+Error';">
+                        </div>
+                    </div>
+                    <% }); %>
+                </div>
+
+                <% if (data.portfolio.length > 3) { %>
+                <div class="text-center mt-5" id="archive-button-container">
+                    <button class="btn btn-dark rounded-pill" id="toggleArchiveButton" onclick="toggleArchive()">See Full Archive</button>
+                </div>
+                <% } %>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact">
+            <div class="container-lg">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <h2 class="text-center">Contact</h2>
+                        <p class="text-center mb-4 main-s">Inquiries regarding commissions, sales, or exhibitions are welcome.</p>
+                        <div class="text-center mt-5" id="archive-button-container">
+                            <a class="btn btn-dark rounded-pill"href="https://wa.me/201013174404">Reach me</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer text-center">
+        <div class="container-lg">
+            <p class="mb-0 small">&copy; 2025 <%= data.artistName %>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Image Slideshow Modal (ChatGPT-suggestion)-->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <!-- Close Button - MOVED and added z-3 for reliable click detection over image -->
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+
+          <div class="modal-body p-0 text-center">
+            
+            <!-- Image Container -->
+            <div class="position-relative">
+                <img id="modalImage" src="" class="img-fluid rounded shadow" alt="Artwork detail" style="max-height: 90vh;">
+
+                <!-- Navigation Buttons -->
+                <button id="prevButton" class="btn btn-lg text-white position-absolute top-50 start-0 translate-middle-y" onclick="changeSlide(-1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                    </svg>
+                </button>
+                <button id="nextButton" class="btn btn-lg text-white position-absolute top-50 end-0 translate-middle-y" onclick="changeSlide(1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+                    </svg>
+                </button>
+            </div>
+            <!-- Caption -->
+            <div class="text-center text-white mt-3 p-2 bg-dark bg-opacity-75 rounded">
+                <h4 id="modalTitle" class="mb-0"></h4>
+                <p id="modalMedium" class="small text-muted mb-0"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Image Slideshow Modal -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const portfolioData = <%- JSON.stringify(data.portfolio) %>;
+        let currentIndex = 0;
+        const totalSlides = portfolioData.length;
+        const modalElement = document.getElementById('imageModal');
+        const modal = new bootstrap.Modal(modalElement);
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMedium = document.getElementById('modalMedium');
+        const prevButton = document.getElementById('prevButton');
+        const nextButton = document.getElementById('nextButton');
+        
+        let isArchiveVisible = false;
+        const toggleButton = document.getElementById('toggleArchiveButton');
+        const hiddenItems = document.querySelectorAll('.hidden-artwork');
+        const portfolioSection = document.getElementById('portfolio');
+
+
+        function toggleArchive() {
+            if (isArchiveVisible) {
+                hiddenItems.forEach(item => {
+                    item.classList.add('d-none');
+                });
+                if (toggleButton) {
+                    toggleButton.textContent = 'See Full Archive';
+                }
+                
+                portfolioSection.scrollIntoView({ behavior: 'smooth' });
+                
+            } else {
+               
+                hiddenItems.forEach(item => {
+                    item.classList.remove('d-none');
+                });
+                if (toggleButton) {
+                    toggleButton.textContent = 'Hide Archive';
+                }
+            }
+            
+            isArchiveVisible = !isArchiveVisible;
+        }
+
+        function updateModalContent() {
+            const artwork = portfolioData[currentIndex];
+            modalImage.src = artwork.img;
+
+            prevButton.style.visibility = (currentIndex === 0) ? 'hidden' : 'visible';
+            nextButton.style.visibility = (currentIndex === totalSlides - 1) ? 'hidden' : 'visible';
+        }
+
+        function openModal(index) {
+            currentIndex = parseInt(index);
+            updateModalContent();
+            modal.show();
+        }
+
+        function changeSlide(direction) {
+            currentIndex += direction;
+            if (currentIndex < 0) {
+                currentIndex = 0; 
+            } else if (currentIndex >= totalSlides) {
+                currentIndex = totalSlides - 1; 
+            }
+            updateModalContent();
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
